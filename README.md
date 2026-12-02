@@ -38,10 +38,12 @@
 
 ## 环境自举（本仓库自带工具链，不污染系统）
 
-本项目在本会话环境里自举了 JDK 21 + Android SDK 37.1 + Gradle 9.6.0，全部放在 `.toolchain/`（已 gitignore）。
+工具链**不在仓库里**，而是放在与项目同级的 `../android-toolchain/`（本机为 `/home/jin/workspace/android-toolchain`）：
+JDK 21 + Android SDK 37.1 + Gradle 9.6 + Gradle 缓存都在这一个目录里，删掉它不影响源码。
+如需换位置，设置环境变量 `ANDROID_TOOLCHAIN_DIR` 即可。
 
 ```bash
-# 一键准备（幂等；已存在会跳过）
+# 一键准备（幂等；默认装到 ../android-toolchain，已存在会跳过）
 scripts/bootstrap-android.sh
 
 # 之后每次构建

@@ -2,14 +2,14 @@
 
 > 本文件记录真正解析到、构建通过的版本组合，而不是计划版本。
 
-## 工具链（项目内自举）
+## 工具链（项目外独立目录）
 
 | 组件 | 版本 | 位置 |
 |---|---|---|
-| JDK | Temurin 21.0.13.1+2 | `.toolchain/jdk-21.0.13.1+2` |
-| Gradle | 9.6.0（wrapper 同版本） | `.toolchain/gradle-9.6.0` + `gradlew` |
-| Android SDK Platform | 37.1（`platforms;android-37.1`） | `.toolchain/sdk/platforms/android-37.1` |
-| Build Tools | 37.0.0（另有 35/36 由 AGP 自动装过） | `.toolchain/sdk/build-tools` |
+| JDK | Temurin 21.0.13.1+2 | `../android-toolchain/jdk-21.0.13.1+2` |
+| Gradle | 9.6.0（wrapper 同版本） | `../android-toolchain/gradle-9.6.0` + `gradlew` |
+| Android SDK Platform | 37.1（`platforms;android-37.1`） | `../android-toolchain/sdk/platforms/android-37.1` |
+| Build Tools | 37.0.0（另有 35/36 由 AGP 自动装过） | `../android-toolchain/sdk/build-tools` |
 | 签名 | 仓库内 `keystore/debug.jks`（androiddebugkey / android） | 不依赖 `~/.android` |
 
 ## 构建插件

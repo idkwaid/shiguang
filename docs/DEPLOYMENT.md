@@ -18,7 +18,7 @@ CI 使用仓库内的 `keystore/debug.jks` 做 debug 签名（该文件是公开
 ## 本地构建
 
 ```bash
-scripts/bootstrap-android.sh     # 首次：项目内安装 JDK21 / SDK37.1 / Gradle9.6
+scripts/bootstrap-android.sh     # 首次：安装到 ../android-toolchain（JDK21 / SDK37.1 / Gradle9.6）
 source scripts/env.sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```

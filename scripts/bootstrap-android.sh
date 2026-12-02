@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# 工具链自举：项目内安装 JDK 21 + Android SDK 36 + Gradle 8.14.3 + debug 签名。
-# 幂等：已存在的组件会跳过。
+# 工具链自举：把 JDK 21 + Android SDK 37.1 + Gradle 9.6 + debug 签名装到项目外的
+# ../android-toolchain（可用 ANDROID_TOOLCHAIN_DIR 覆盖）。幂等：已存在的组件会跳过。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TC="${ROOT}/.toolchain"
-mkdir -p "${TC}" "${ROOT}/keystore"
+TC="${ANDROID_TOOLCHAIN_DIR:-$(cd "${ROOT}/.." && pwd)/android-toolchain}"
+DOWNLOADS="${TC}/downloads"
+mkdir -p "${TC}" "${DOWNLOADS}" "${ROOT}/keystore"
 
 JDK_VER="jdk-21.0.13.1+2"
 GRADLE_VER="gradle-9.6.0"
@@ -19,8 +20,8 @@ download() { # url dest
 
 # 1) JDK
 if [ ! -d "${TC}/${JDK_VER}" ]; then
-  download "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse" "${TC}/jdk21.tar.gz"
-  tar -xzf "${TC}/jdk21.tar.gz" -C "${TC}"
+  download "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse" "${DOWNLOADS}/jdk21.tar.gz"
+  tar -xzf "${DOWNLOADS}/jdk21.tar.gz" -C "${TC}"
 fi
 export JAVA_HOME="${TC}/${JDK_VER}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
@@ -29,8 +30,8 @@ export PATH="${JAVA_HOME}/bin:${PATH}"
 export ANDROID_HOME="${TC}/sdk"
 export ANDROID_SDK_ROOT="${ANDROID_HOME}"
 if [ ! -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
-  download "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" "${TC}/cmdline-tools.zip"
-  unzip -q "${TC}/cmdline-tools.zip" -d "${TC}"
+  download "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" "${DOWNLOADS}/cmdline-tools.zip"
+  unzip -q "${DOWNLOADS}/cmdline-tools.zip" -d "${TC}"
   mkdir -p "${ANDROID_HOME}/cmdline-tools"
   rm -rf "${ANDROID_HOME}/cmdline-tools/latest"
   mv "${TC}/cmdline-tools" "${ANDROID_HOME}/cmdline-tools/latest"
@@ -38,12 +39,12 @@ fi
 
 yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_HOME}" --licenses >/dev/null 2>&1 || true
 "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_HOME}" \
-  "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+  "platform-tools" "platforms;android-37.1" "build-tools;37.0.0"
 
 # 3) Gradle 发行包（同时生成 wrapper）
 if [ ! -x "${TC}/${GRADLE_VER}/bin/gradle" ]; then
-  download "https://services.gradle.org/distributions/${GRADLE_VER}-bin.zip" "${TC}/gradle.zip"
-  unzip -q "${TC}/gradle.zip" -d "${TC}"
+  download "https://services.gradle.org/distributions/${GRADLE_VER}-bin.zip" "${DOWNLOADS}/gradle.zip"
+  unzip -q "${DOWNLOADS}/gradle.zip" -d "${TC}"
 fi
 
 # 4) 项目内 debug 签名（避免依赖 ~/.android）
@@ -58,4 +59,4 @@ fi
 # 5) local.properties
 echo "sdk.dir=${ANDROID_HOME}" > "${ROOT}/local.properties"
 
-echo "✅ 工具链就绪：JDK ${JDK_VER} / Android SDK 36 / ${GRADLE_VER}"
+echo "✅ 工具链就绪：${TC}（JDK ${JDK_VER} / Android SDK 37.1 / ${GRADLE_VER}）"
